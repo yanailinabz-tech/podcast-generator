@@ -1,0 +1,15 @@
+# Never commit real credentials
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Temp audio/transcript files
+*.mp3
+*.wav
+*.m4a
+/tmp/
+*_timecodes.json
+*_summary.txt
