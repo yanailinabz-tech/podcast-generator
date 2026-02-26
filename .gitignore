@@ -1,6 +1,10 @@
 # Never commit real credentials
 .env
 
+# Personal tone-of-voice files (private, not for public repo)
+tov.txt
+tov_host2.txt
+
 # Python cache
 __pycache__/
 *.pyc

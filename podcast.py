@@ -240,24 +240,41 @@ def generate_script(transcript: str, hosts: int, style: str, duration: str, titl
         host_instruction = """host1 — Яна: инициирует темы, ведёт линию разговора, объясняет суть живо и доступно.
 host2 — Сашка: задаёт уточняющие вопросы, добавляет примеры из жизни, иногда скептически возражает или шутит."""
 
+    # Load tone-of-voice files if exist
+    skill_dir = Path(__file__).parent
+    tov_block = ""
+    tov1_path = skill_dir / "tov.txt"
+    tov2_path = skill_dir / "tov_host2.txt"
+    if hosts == 1 and tov1_path.exists():
+        tov_content = tov1_path.read_text(encoding="utf-8").strip()
+        tov_block = f"\n\nТОН ГОЛОСА ВЕДУЩЕГО host1 — Яна (строго соблюдать):\n{tov_content}"
+    elif hosts == 2:
+        tov_parts = []
+        if tov1_path.exists():
+            tov_parts.append("ТОН ГОЛОСА host1 — Яна (строго соблюдать):\n" + tov1_path.read_text(encoding="utf-8").strip())
+        if tov2_path.exists():
+            tov_parts.append("ТОН ГОЛОСА host2 — Сашка (строго соблюдать):\n" + tov2_path.read_text(encoding="utf-8").strip())
+        if tov_parts:
+            tov_block = "\n\n" + "\n\n".join(tov_parts)
+
     prompt = f"""Ты — сценарист подкастов. Создай сценарий подкаста на РУССКОМ языке на основе транскрипции.
 
 ФОРМАТ: {format_desc}
 СТИЛЬ: {style_desc}
 ЦЕЛЕВОЙ ОБЪЁМ: ~{target_words} слов в диалоге
-{f'ТЕМА/ЗАГОЛОВОК: {title}' if title else ''}
+{f'ТЕМА/ЗАГОЛОВОК: {title}' if title else ''}{tov_block}
 
 ВЕДУЩИЕ:
 {host_instruction}
 
 ТРЕБОВАНИЯ:
 - Язык: только русский, живой разговорный
-- Начни с приветствия и короткого анонса темы
+- НЕ начинай с шаблонного «Привет, друзья! Сегодня у нас...» — смотри тон голоса выше
 - Раскрой 3-5 ключевых тезиса из транскрипции с деталями
 - Добавь собственные комментарии, аналогии, примеры из жизни
-- Закончи выводами и призывом к действию/размышлению
+- Закончи не сухим итогом, а живой мыслью или вопросом — смотри тон голоса выше
 - НЕ упоминай "транскрипция", "видео", "ютуб" — говори как будто это живое обсуждение
-- Реплики должны быть естественной длины (2-5 предложений каждая), не слишком короткими
+- Реплики должны быть естественной длины (3-6 предложений каждая), ритм разный
 
 ТРАНСКРИПЦИЯ:
 {transcript[:8000]}
