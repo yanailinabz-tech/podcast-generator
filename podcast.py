@@ -119,14 +119,15 @@ def _get_youtube_transcript(url: str) -> str:
         sys.exit(1)
 
     try:
+        api = YouTubeTranscriptApi()
         langs_to_try = [['ru'], ['en'], None]
         transcript_data = None
         for langs in langs_to_try:
             try:
                 if langs:
-                    transcript_data = YouTubeTranscriptApi.get_transcript(video_id, languages=langs)
+                    transcript_data = api.fetch(video_id, languages=langs)
                 else:
-                    transcript_list = YouTubeTranscriptApi.list_transcripts(video_id)
+                    transcript_list = api.list(video_id)
                     for t in transcript_list:
                         transcript_data = t.fetch()
                         break
@@ -139,7 +140,7 @@ def _get_youtube_transcript(url: str) -> str:
             print("ERROR: No transcript found for this video", file=sys.stderr)
             sys.exit(1)
 
-        return " ".join(entry["text"] for entry in transcript_data)
+        return " ".join(entry.text for entry in transcript_data)
 
     except TranscriptsDisabled:
         print("ERROR: Transcripts are disabled for this video", file=sys.stderr)
